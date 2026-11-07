@@ -110,6 +110,7 @@ Wrap-up paragraphs.
 
 ## Writing Style Notes
 
+- Do not use em dashes or en dashes in blog posts. Use normal hyphens (`-`), with spaces around them when used as sentence punctuation, or rewrite with commas or full stops.
 - Use British/neutral English; avoid marketing superlatives.
 - Write in Alex's relaxed, friendly voice. Prefer plain words and short explanations to dense technical phrasing. An occasional personal aside or joke is welcome when it fits the post.
 - Keep a natural thread from one finding to the next. Explain what prompted the test, what it showed, and why that led to the next test; avoid turning connected reasoning into clipped statements or a list of slogans.
