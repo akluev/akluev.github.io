@@ -45,10 +45,22 @@
   color: #960050;
 }
 .post-content .highlight .gd {
-  color: #49483e;
+  color: #b42318;
+  background: #fdecea;
 }
 .post-content .highlight .gi {
-  color: #49483e;
+  color: #1a7f37;
+  background: #e6f4ea;
+}
+@media (prefers-color-scheme: dark) {
+  .post-content .highlight .gd {
+    color: #ff7b72;
+    background: rgba(248, 81, 73, 0.15);
+  }
+  .post-content .highlight .gi {
+    color: #7ee787;
+    background: rgba(46, 160, 67, 0.15);
+  }
 }
 .post-content .highlight .ge {
   color: #49483e;
