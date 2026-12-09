@@ -12,6 +12,8 @@
   --callout-question-bg: #edf7f1;
   --callout-prompt-bg: #eef3fb;
   --callout-prompt-border: #2b5fab;
+  --callout-award-bg: #fff8e6;
+  --callout-award-border: #966615;
   --content: 720px;
 }
 
@@ -501,6 +503,29 @@ p { margin: 0 0 1.25rem; }
 
 .post-content blockquote.callout-question ul { margin-bottom: 0; }
 
+/* Category criteria and tribute cards in the Academy Awards article. */
+.post-content blockquote.callout-award {
+  display: flow-root;
+  border-left-color: var(--callout-award-border);
+  background: var(--callout-award-bg);
+}
+
+.post-content blockquote.callout-award > p:nth-child(2) > strong:first-child {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--callout-award-border);
+}
+
+.post-content blockquote.callout-award .award-bug {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  margin: 0 auto 1rem;
+}
+
 /* A prompt given to an AI agent, shown in place of a command. */
 .post-content blockquote.callout-prompt {
   border-left-color: var(--callout-prompt-border);
@@ -544,6 +569,30 @@ p { margin: 0 0 1.25rem; }
   display: block;
   max-width: 100%;
   height: auto;
+}
+
+.post-content .event-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+}
+
+.post-content .event-note-logo {
+  flex: 0 0 auto;
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  background: #fff;
+}
+
+.post-content .event-note-logo img {
+  width: 144px;
+}
+
+.post-content .event-note p {
+  flex: 1 1 22rem;
+  margin: 0;
 }
 
 .video-embed {
@@ -696,5 +745,7 @@ html.lightbox-open { overflow: hidden; }
     --callout-question-bg: #1b2921;
     --callout-prompt-bg: #1a2230;
     --callout-prompt-border: #7aa7e8;
+    --callout-award-bg: #302719;
+    --callout-award-border: #e4ba65;
   }
 }

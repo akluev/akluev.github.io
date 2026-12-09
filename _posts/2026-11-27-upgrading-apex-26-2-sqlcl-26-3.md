@@ -21,6 +21,11 @@ Three weeks ago, after running my regression suite against SQLcl 26.3.1, I wrote
 
 ## TL;DR
 
+> **Update, 7 December 2026: stage checksum fixed in SQLcl 26.3.2**
+>
+> A few days after I published this post, SQLcl 26.3.2 arrived with a fix for the APEX staging checksum bug. Great news! My <a href="https://github.com/akluev/realSQLclProject/blob/main/regression/tests.md#t024" target="_blank" rel="noopener noreferrer">regression test 024</a> now passes against APEX 26.2: changing the application changes the checksum in the staged XML. The checksum repair script described below is no longer needed on 26.3.2. The original upgrade story below describes 26.3.1; this fix addresses the checksum issue, and the other findings need to be considered separately.
+{: .callout .callout-question }
+
 My client needed APEX 26.2 as soon as possible. APEX 26.2 requires SQLcl 26.3 or later, and without it I can't validate or compile the APEXlang that APEX 26.2 exports. So I upgraded, even though my regression tests told me to wait.
 
 **Who this is for:** this post is about using **SQLcl Project** on SQLcl 26.3, the Liquibase-based release and deployment feature of SQLcl. All the struggles with export, stage and aliases below only affect you if you use SQLcl Project. If you use SQLcl, but not SQLcl Project or Liquibase, most of this post is not for you. Two parts may still be useful: [why APEX 26.2 needs SQLcl 26.3](#why-i-upgraded-anyway) if you work with APEXlang, and [the Vista theme subscription](#import-the-vista-style-subscription) that breaks the import into APEX 26.2.
@@ -178,6 +183,11 @@ The `-f` (`-force`) flag removes files that are no longer part of the export, wh
 
 ## Stage: the checksum that does not check anything
 
+> **Fixed in SQLcl 26.3.2**
+>
+> Update, 7 December 2026: <a href="https://github.com/akluev/realSQLclProject/blob/main/regression/results/apex26.2/README.md" target="_blank" rel="noopener noreferrer">my regression results against APEX 26.2</a> confirm that test 024 passes on 26.3.2 after failing on 26.3.0 and 26.3.1. The staged XML checksum now changes when the application changes. The checksum problem and repair script below apply to the older releases tested here.
+{: .callout .callout-question }
+
 Now the part I feel most strongly about.
 
 Staging an APEX application is one of the key features of SQLcl Project, and Liquibase does all the heavy lifting. SQLcl only has to produce two files: `f<app_id>.sql` with the application export, and `f<app_id>.xml`, a changeset that runs it. The XML has a `-- sqlcl_checksum` line, and its only job is to change when the application changes, so that Liquibase sees a different changeset and reruns `INSTALL_<app_id>`.
@@ -211,7 +221,7 @@ To be fair, Jeff Smith answered in the forum thread that the developers have con
 
 ### The workaround: `prj_apex_stage`
 
-When APEX applications change, I run the `prj_apex_stage` alias instead of `project stage`. It does three things:
+On SQLcl 26.3.1, when APEX applications change, I run the `prj_apex_stage` alias instead of `project stage`. The checksum repair step is no longer needed on 26.3.2. The alias does three things:
 
 ```text
 prompt Deleting dist/releases/apex/f* directories...
@@ -294,6 +304,8 @@ It is idempotent. In environments deployed only from macOS or Linux, it updates 
 
 I'd rather help than only complain. In my last post I shared a <a href="https://alexonapex.com/blog/2026/11/06/sqlcl-project-regression-testing/" target="_blank" rel="noopener noreferrer">regression testing suite for SQLcl Project</a>, which I built with Claude's help. For this bug, I added <a href="https://github.com/akluev/realSQLclProject/blob/main/regression/tests.md#t024" target="_blank" rel="noopener noreferrer">test 024</a>. It passes on 26.1.2 and fails on all three later releases I tested: 26.2.2, 26.3.0 and 26.3.1. I sincerely hope it helps catch this kind of regression before a release next time.
 
+**Update, 7 December 2026:** test 024 now passes on SQLcl 26.3.2 against APEX 26.2. Thank you to the SQLcl team for fixing it!
+
 > **The bigger problem**
 >
 > The bigger problem is not this one bug. Updating an APEX export and its changeset is one of the main reasons to use SQLcl Project at all. When something that fundamental stays broken for three releases, every upgrade means testing the basics again and working out which workarounds I still need. That makes SQLcl Project a high-maintenance tool, and I worry that even teams who see its value will eventually decide the upkeep is too much. From where I sit, the most valuable next release would be one devoted to fixing outstanding regressions, with the core workflows covered by regression tests before every release.
@@ -361,6 +373,8 @@ I used to have a whole post-stage splitting step in my <a href="https://github.c
 
 ## Conclusion
 
+**Update, 7 December 2026:** SQLcl 26.3.2 fixes the staging checksum bug described here, confirmed by regression test 024 against APEX 26.2. If you are following this upgrade today, that is one important workaround you can retire: the checksum repair script.
+
 Yes, I made it work. With the workarounds in this post, export, stage and deployment all work, and my environment on APEX 26.2 and SQLcl 26.3.1 is fully usable. If you need APEX 26.2 with APEXlang now, you don't have to wait for the next SQLcl release.
 
 If you deploy the SQL export rather than APEXlang, finish the upgrade by re-importing every APEX application into production. It clears out the skeletons in the closet, such as obsolete Universal Theme styles and their subscriptions, and the next baseline you take from production will be the one you fixed.
@@ -373,6 +387,7 @@ But export and stage are the two main functions of SQLcl Project, and both neede
 
 ## Sources
 
+- <a href="https://github.com/akluev/realSQLclProject/blob/main/regression/results/apex26.2/README.md" target="_blank" rel="noopener noreferrer">realSQLclProject: regression results against APEX 26.2, including SQLcl 26.3.2</a>
 - <a href="https://forums.oracle.com/ords/apexds/post/sqlcl-26-3-projects-not-updating-the-apex-xml-sqlcl-checksu-8305" target="_blank" rel="noopener noreferrer">Oracle Forums: SQLcl 26.3 Projects not updating the APEX xml sqlcl_checksum after stage command</a>
 - <a href="https://docs.oracle.com/en/database/oracle/apex/26.2/htmig/apex-installation-requirements.html#GUID-C260EB09-7BA4-455B-9151-D3D9A8EC6A46" target="_blank" rel="noopener noreferrer">Oracle APEX 26.2 Installation Guide: Oracle APEX Installation Requirements</a>
 - <a href="https://blogs.oracle.com/apex/upgrading-apexlang-for-a-new-apex-release" target="_blank" rel="noopener noreferrer">Steve Muench: Upgrading APEXlang for a New APEX Release</a>
